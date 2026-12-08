@@ -80,6 +80,9 @@ def test_project_api_and_pages(tmp_path, repository_root, console_settings) -> N
         assert 'id="back-to-top"' in run_template
         assert 'class="report-anchor"' in run_template
         assert 'id="allure-group-mode"' in run_template
+        assert 'id="allure-html-link"' in run_template
+        assert 'target="_blank" rel="noopener"' in run_template
+        assert contains(project_script, 'reportLink.href=allure.html_url')
         assert '<option value="behavior" selected>' in run_template
         assert '<option value="suite">' in run_template
         project_template = (repository_root / 'web_console' / 'templates' / 'pages' / 'project.html').read_text()

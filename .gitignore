@@ -61,3 +61,11 @@ work/
 logs/
 download/
 screenshot/
+
+# 将框架回归测试与运行产物区分，覆盖父仓库的 runtime 忽略规则。
+!/tests/runtime/
+!/tests/runtime/*.py
+!/.vscode/
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/settings.json

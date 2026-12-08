@@ -23,7 +23,8 @@ class CommandBuilder:
         environment = environment.lower()
         if environment not in {"dev", "test", "pre", "prod"}:
             raise ValueError(f"不支持的环境: {environment}")
-        argv = [self.python_executable, "-m", "pytest", "-o",
+        python = str(project.python_executable or self.python_executable)
+        argv = [python, "-m", "pytest", "-o",
                 f"cache_dir={runtime_path('cache', 'pytest', project.id)}"]
         resolved_targets = self._validate_targets(project, target_kind, target, feature_nodes)
         argv.extend(resolved_targets)
@@ -56,7 +57,7 @@ class CommandBuilder:
         process_env = os.environ.copy()
         process_env["ENV"] = environment
         process_env.update(runtime_overrides or {})
-        repository_root = str(project.root.parents[2])
+        repository_root = str(project.repository_root or Path(__file__).resolve().parents[2])
         process_env["PYTHONPATH"] = os.pathsep.join(filter(None, (repository_root, process_env.get("PYTHONPATH", ""))))
         return RunCommand(tuple(argv), project.root, process_env, shlex.join(argv))
 

@@ -26,6 +26,7 @@ web_console/
 │   ├── runs.py                 # 任务调度、子进程、并发与取消
 │   ├── events.py               # 事件文件写入与增量读取
 │   ├── allure.py               # Allure 原始结果归一化
+│   ├── allure_html.py          # 单次执行的离线 HTML 报告生成
 │   └── artifacts.py            # 失败信息、自愈统计与产物访问范围
 ├── repositories/
 │   └── runs.py                 # SQLite 执行记录存储
@@ -91,10 +92,13 @@ runtime/
     ├── events.ndjson
     ├── junit.xml
     ├── summary.json
-    └── allure-results/
+    ├── allure-results/
+    └── allure-html/index.html
 ```
 
 路径由 `WebConsoleSettings` 与公共 Runtime 解析，`MANGO_PYTEST_RUNTIME_DIR` 可覆盖运行根目录。目录和数据库结构未因模块重构而改变，无需搬迁既有历史记录。运行产物不提交。
+
+通过控制台执行后，只要 pytest 产生 Allure 原始结果，控制台就会用 Node.js 的 `npx` 生成中文单文件报告，包括存在失败用例的运行。生成成功后，执行详情页的「打开 Allure 报告」会在新页签打开本次运行的报告。若生成失败，实时日志会提示原因，测试状态和内嵌结果仍可查看。
 
 来源检查阻止外部网页写入；可执行项目和临时参数由项目注册表限定；执行命令不经过 shell；源码和产物访问限定在对应项目或运行目录内。报告包含本地调试原始证据，分享前应确认其中不含敏感数据。
 

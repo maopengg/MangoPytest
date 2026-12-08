@@ -20,10 +20,10 @@ def repositories(tmp_path):
     return roots
 
 
-def check(repositories):
+def check(repositories, *layout_options):
     script = Path(__file__).resolve().parents[2] / "scripts/check_framework_alignment.py"
     result = subprocess.run(
-        [sys.executable, str(script), "--root", str(repositories[0]), "--upstream", str(repositories[1])],
+        [sys.executable, str(script), "--root", str(repositories[0]), "--upstream", str(repositories[1]), *layout_options],
         capture_output=True, text=True, check=False,
     )
     return result.returncode, json.loads(result.stdout)
@@ -69,3 +69,19 @@ def test_alignment_accepts_explicit_business_and_ignored_runtime(repositories):
     code, report = check(repositories)
     assert code == 0, report
     assert report["compared_init_files"] == 1
+
+def test_quant_layout_preserves_api_project_without_hiding_shared_drift(repositories):
+    local, upstream = repositories
+    for root in repositories:
+        (root / "auto_tests/api/__init__.py").write_text(root.name)
+    (local / "auto_tests/api/test_product.py").write_text("business = True\n")
+
+    code, report = check(repositories, "--root-quant-layout")
+    assert code == 0, report
+    code, report = check(repositories[::-1], "--upstream-quant-layout")
+    assert code == 0, report
+
+    (local / "core/__init__.py").write_text('"""框架差异。"""\n')
+    code, report = check(repositories, "--root-quant-layout")
+    assert code == 1, report
+    assert report["different"] == ["core/__init__.py"]

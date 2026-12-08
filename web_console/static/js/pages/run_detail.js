@@ -76,6 +76,10 @@ async function renderRun(run) {
     api(`/api/runs/${run.id}/artifacts`),
     api(`/api/runs/${run.id}/allure`),
   ]);
+  const reportLink = document.getElementById('allure-html-link');
+  if (allure.html_url) reportLink.href = allure.html_url;
+  else reportLink.removeAttribute('href');
+  reportLink.classList.toggle('hidden', !allure.html_url);
   document.getElementById('artifacts').innerHTML = artifacts.length
     ? artifacts
         .map(

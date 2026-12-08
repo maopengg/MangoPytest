@@ -11,6 +11,7 @@ from core.execution.models import FINAL_STATUSES
 from core.execution.result_parser import parse_junit, status_from_exit_code
 from core.execution.subprocess_runner import run_subprocess, terminate_process
 from web_console.config import WebConsoleSettings
+from web_console.services.allure_html import generate_allure_html
 from web_console.services.collection import CollectionService
 from web_console.repositories.runs import RunRepository
 from web_console.schemas.runs import CreateRunInput
@@ -138,6 +139,10 @@ class RunService:
             json.dumps({**summary, "status": status.value, "exit_code": exit_code}, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+        self.processes.pop(run_id, None)
+        await generate_allure_html(artifact_dir, line_received, started)
+        if self.repository.get(run_id)["status"] == RunStatus.CANCELLED.value:
+            return
         self.repository.update(
             run_id, status=status.value, exit_code=exit_code, finished_at=now(), pid=None, **summary,
         )

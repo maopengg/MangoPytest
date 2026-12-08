@@ -38,6 +38,11 @@ def test_tree_maps_feature_to_exact_feature_execution_target(tmp_path: Path) -> 
     settings = SimpleNamespace(runtime_root=tmp_path / "runtime")
     catalog = SimpleNamespace(get=lambda *args, **kwargs: SimpleNamespace(root=project_root))
     service = CollectionService(settings, catalog)
+    pending_tree = {item["path"]: item for item in service.tree("sample_bdd")}
+    for path in (feature_file, test_file, ignored_file):
+        entry = pending_tree[path.relative_to(project_root).as_posix()]
+        assert entry["collection_state"] == "pending_collection"
+        assert not entry["executable"]
     service.cache_path("sample_bdd").parent.mkdir(parents=True)
     service.cache_path("sample_bdd").write_text(json.dumps({
         "schema_version": COLLECTION_SCHEMA_VERSION,

@@ -33,6 +33,8 @@ class ProjectDescriptor:
     root: Path
     enabled: bool
     reason: str = ""
+    python_executable: Path | None = None
+    repository_root: Path | None = None
 
 
 @dataclass(frozen=True, slots=True)

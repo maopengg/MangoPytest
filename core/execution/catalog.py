@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from os.path import abspath
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -129,6 +130,7 @@ class ProjectCatalog:
             raise ValueError(f"项目路径越界: {project_id}")
         project_name = config["project_name"]
         project_type = config["type"]
+        python = config.get("python_executable")
         return ProjectDescriptor(
             id=project_id,
             name=getattr(project_name, "value", str(project_name)),
@@ -136,4 +138,6 @@ class ProjectCatalog:
             root=root,
             enabled=bool(config["enabled"]),
             reason=config.get("reason", ""),
+            python_executable=Path(abspath(self.repository_root / python)) if python else None,
+            repository_root=self.repository_root,
         )

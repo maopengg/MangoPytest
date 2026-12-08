@@ -30,7 +30,7 @@ async def terminate_process(process: asyncio.subprocess.Process, timeout: float 
     try:
         await asyncio.wait_for(process.wait(), timeout)
         return
-    except TimeoutError:
+    except asyncio.TimeoutError:
         pass
     process.kill() if os.name == "nt" else os.killpg(process.pid, signal.SIGKILL)
     await process.wait()

@@ -1,7 +1,7 @@
 """报告与产物访问接口，文件范围检查由产物服务执行。"""
 
 import mimetypes
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from web_console.api.dependencies import Services
 
@@ -17,11 +17,30 @@ async def failures(services: Services, run_id: str):
 
 
 @router.get("/api/runs/{run_id}/allure")
-async def allure_report(services: Services, run_id: str):
+async def allure_report(services: Services, request: Request, run_id: str):
     try:
-        return services.artifacts.allure(run_id)
+        report = services.artifacts.allure(run_id)
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
+    try:
+        services.artifacts.allure_html(run_id)
+    except ValueError:
+        report["html_url"] = None
+    else:
+        report["html_url"] = request.url_for("allure_html_report", run_id=run_id).path
+    return report
+
+
+@router.get("/api/runs/{run_id}/allure/html", response_class=FileResponse)
+async def allure_html_report(services: Services, run_id: str):
+    try:
+        report = services.artifacts.allure_html(run_id)
+    except ValueError as exc:
+        raise HTTPException(404, "Allure HTML 报告尚未生成") from exc
+    return FileResponse(report, media_type="text/html", headers={
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 @router.get("/api/runs/{run_id}/ai-healing")

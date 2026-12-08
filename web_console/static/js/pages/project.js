@@ -16,7 +16,8 @@ async function loadProjectCases() {
       api(`/api/projects/${window.projectId}/cases`),
     ]);
     allCases = cases;
-    document.getElementById('case-count').textContent = `${cases.length} 条用例`;
+    const pending = tree.some((file) => file.collection_state === 'pending_collection');
+    document.getElementById('case-count').textContent = pending ? '待收集' : `${cases.length} 条用例`;
     document.getElementById('file-tree').innerHTML = tree.length
       ? renderFileTree(tree)
       : '<div class="empty">没有可展示文件</div>';
@@ -72,8 +73,8 @@ function fileTreeIcon(type) {
   }</span>`;
 }
 function fileTreeButton(file) {
-  const state =
-    file.collection_state === 'not_collected' ? '<span class="file-state not-collected">未收集</span>' : '';
+  const label = { pending_collection: '待收集', not_collected: '未收集' }[file.collection_state],
+    state = label ? `<span class="file-state not-collected">${label}</span>` : '';
   return `<button type="button" class="file-item" data-path="${esc(file.path)}" data-executable="${
     file.executable
   }" data-execution-kind="${esc(file.execution_kind || '')}" data-execution-target="${esc(
@@ -270,7 +271,9 @@ function renderCases(items) {
   const total = allCases.filter((c) => c.file === selectedFile).length,
     runLabel = selectedFileExecutionKind === 'feature' ? '运行 Feature' : '运行文件',
     notice =
-      selectedFileCollectionState === 'not_collected'
+      selectedFileCollectionState === 'pending_collection'
+        ? '<div class="collection-notice"><strong>项目待收集</strong><span>点击页面上方的「重新收集」后，即可查看用例和运行入口。</span></div>'
+        : selectedFileCollectionState === 'not_collected'
         ? '<div class="collection-notice"><strong>未被 pytest 收集</strong><span>该文件可能被 collect_ignore、pytest 配置或命名规则排除，因此没有方法执行按钮。</span></div>'
         : '';
   target.innerHTML = `<div class="file-detail-header"><div><strong>${esc(selectedFile)}</strong>${

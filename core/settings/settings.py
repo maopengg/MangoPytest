@@ -4,6 +4,8 @@
 # @Time   : 2023-08-11 11:08
 # @Author : 毛鹏
 
+import os
+
 # -------------------------------------是否开启调试-------------------------------------
 IS_DEBUG = True
 
@@ -37,8 +39,8 @@ AI_SEMANTIC_STRENGTH = 0
 # ----------------------------------------邮件配置---------------------------------------
 
 EMAIL_HOST = "smtp.qq.com"  # 发送邮件host，这个是QQ邮箱
-SEND_USER = "2716185083@qq.com"  # 发送用户
-STAMP_KEY = "jmuamgciqntydeji"  # 用户的key
+SEND_USER = os.getenv("MANGO_PYTEST_SEND_USER", "")
+STAMP_KEY = os.getenv("MANGO_PYTEST_STAMP_KEY", "")
 
 # ------------------------------------全局请求代理设置------------------------------------
 

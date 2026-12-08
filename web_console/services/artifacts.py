@@ -6,6 +6,7 @@ from core.execution.result_parser import parse_failures
 from core.ui.healing_metrics import merge_summaries
 from web_console.repositories.runs import RunRepository
 from web_console.services.allure import AllureResultService
+from web_console.services.allure_html import REPORT_PATH
 
 
 class ArtifactService:
@@ -23,6 +24,9 @@ class ArtifactService:
 
     def allure(self, run_id: str) -> dict:
         return AllureResultService(self.root(run_id)).report()
+
+    def allure_html(self, run_id: str) -> Path:
+        return self.resolve(run_id, REPORT_PATH.as_posix())
 
     def ai_healing(self, run_id: str) -> dict:
         root = self.root(run_id)

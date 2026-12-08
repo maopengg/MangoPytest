@@ -40,7 +40,7 @@ class CollectionService:
         env["ENV"] = "test"
         env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(self.settings.repository_root), env.get("PYTHONPATH", ""))))
         process = await asyncio.create_subprocess_exec(
-            str(self.settings.python_executable), "-m", "pytest", "--collect-only", "-q",
+            str(project.python_executable or self.settings.python_executable), "-m", "pytest", "--collect-only", "-q",
             "-o", f"cache_dir={self.settings.runtime_root / 'cache/pytest' / project_id}",
             "-p", "web_console.plugins.pytest_collection", f"--mango-collect-manifest={destination}",
             cwd=project.root, env=env, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
@@ -52,7 +52,8 @@ class CollectionService:
 
     def tree(self, project_id: str) -> list[dict]:
         project = self.catalog.get(project_id, require_enabled=False)
-        cases = self.read(project_id)["cases"]
+        collection = self.read(project_id)
+        cases = collection["cases"]
         files: dict[str, list[dict]] = {}
         test_files: dict[str, list[dict]] = {}
         for case in cases:
@@ -82,6 +83,7 @@ class CollectionService:
                 "execution_target": value if executable else "",
                 "collection_state": (
                     "collected" if is_collected or (is_feature and file_cases)
+                    else "pending_collection" if not collection["collected"] and (is_pytest_file or is_feature)
                     else "not_collected" if is_pytest_file
                     else "unbound" if is_feature
                     else "source"
